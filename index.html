@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <meta name="description" content="Block Quest 3D — Roblox-style obby platformer for kids!" />
+  <title>Block Quest 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.162.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.162.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- LOADING SCREEN -->
+  <div id="loading-screen">
+    <div class="loading-content">
+      <div class="loading-cube">
+        <div class="cube-face front"></div>
+        <div class="cube-face back"></div>
+        <div class="cube-face right"></div>
+        <div class="cube-face left"></div>
+        <div class="cube-face top"></div>
+        <div class="cube-face bottom"></div>
+      </div>
+      <h1 class="loading-title">BLOCK QUEST 3D</h1>
+      <div class="loading-bar-container">
+        <div class="loading-bar" id="loading-bar"></div>
+      </div>
+      <p class="loading-text">Načítám svět...</p>
+    </div>
+  </div>
+
+  <!-- MAIN MENU -->
+  <div id="main-menu" class="screen hidden">
+    <div class="menu-bg"></div>
+    <div class="menu-content">
+      <h1 class="game-title">
+        <span class="title-block">B</span><span class="title-block t2">L</span><span class="title-block t3">O</span><span class="title-block t4">C</span><span class="title-block t5">K</span>
+        <br />
+        <span class="title-sub">QUEST 3D</span>
+      </h1>
+      <div class="menu-buttons">
+        <button class="btn btn-play" id="btn-play">▶ HRÁT</button>
+        <button class="btn btn-levels" id="btn-levels">🗺️ LEVELY</button>
+        <button class="btn btn-how" id="btn-how">❓ JAK HRÁT</button>
+      </div>
+      <div class="menu-stats">
+        <div class="stat">
+          <span class="stat-icon">💎</span>
+          <span class="stat-value" id="total-gems">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-icon">⭐</span>
+          <span class="stat-value" id="best-score">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL SELECT -->
+  <div id="level-select" class="screen hidden">
+    <div class="menu-bg"></div>
+    <div class="screen-content">
+      <h2 class="screen-title">VYBER LEVEL</h2>
+      <div class="level-grid" id="level-grid"></div>
+      <button class="btn btn-back" id="btn-back-levels">← ZPĚT</button>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY -->
+  <div id="how-to-play" class="screen hidden">
+    <div class="menu-bg"></div>
+    <div class="screen-content">
+      <h2 class="screen-title">JAK HRÁT</h2>
+      <div class="instructions">
+        <div class="instruction-row">
+          <div class="instruction-card">
+            <div class="instruction-icon">🎮</div>
+            <h3>Pohyb</h3>
+            <p><strong>Klávesnice:</strong> W A S D / Šipky</p>
+            <p><strong>Mobil:</strong> Virtuální joystick</p>
+          </div>
+          <div class="instruction-card">
+            <div class="instruction-icon">🦘</div>
+            <h3>Skok</h3>
+            <p><strong>Klávesnice:</strong> Mezerník</p>
+            <p><strong>Mobil:</strong> Tlačítko SKOK</p>
+          </div>
+        </div>
+        <div class="instruction-row">
+          <div class="instruction-card">
+            <div class="instruction-icon">📷</div>
+            <h3>Kamera</h3>
+            <p><strong>Myš:</strong> Pravé tlačítko + tah</p>
+            <p><strong>Mobil:</strong> Tah po obrazovce</p>
+          </div>
+          <div class="instruction-card">
+            <div class="instruction-icon">💎</div>
+            <h3>Cíl</h3>
+            <p>Sbírej drahokamy a dostaň se k portálu na konci!</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-back" id="btn-back-how">← ZPĚT</button>
+    </div>
+  </div>
+
+  <!-- GAME CONTAINER -->
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="hud-item">
+            <span class="hud-icon">💎</span>
+            <span class="hud-value" id="hud-gems">0</span>
+            <span class="hud-sep">/</span>
+            <span class="hud-total" id="hud-gems-total">0</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-icon">⏱️</span>
+            <span class="hud-value" id="hud-time">0:00</span>
+          </div>
+        </div>
+        <div class="hud-center">
+          <span class="hud-level" id="hud-level">Level 1</span>
+          <span class="hud-level-name" id="hud-level-name">Zelený Svět</span>
+        </div>
+        <div class="hud-right">
+          <div class="hud-item">
+            <span class="hud-icon">❤️</span>
+            <span class="hud-value" id="hud-lives">3</span>
+          </div>
+          <button class="hud-btn" id="btn-pause">⏸️</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHECKPOINT NOTIFICATION -->
+    <div id="checkpoint-notify" class="notify hidden">
+      <span>✅ Checkpoint!</span>
+    </div>
+
+    <!-- COMBO NOTIFICATION -->
+    <div id="combo-notify" class="notify combo hidden">
+      <span id="combo-text">COMBO x2!</span>
+    </div>
+
+    <!-- TOUCH CONTROLS -->
+    <div id="touch-controls" class="hidden">
+      <div id="joystick-zone">
+        <div id="joystick-base">
+          <div id="joystick-stick"></div>
+        </div>
+      </div>
+      <button id="btn-jump" class="touch-btn">SKOK</button>
+    </div>
+  </div>
+
+  <!-- PAUSE MENU -->
+  <div id="pause-menu" class="screen hidden">
+    <div class="overlay-bg"></div>
+    <div class="popup">
+      <h2 class="popup-title">PAUZA</h2>
+      <div class="popup-buttons">
+        <button class="btn btn-play" id="btn-resume">▶ POKRAČOVAT</button>
+        <button class="btn btn-restart" id="btn-restart">🔄 ZNOVU</button>
+        <button class="btn btn-quit" id="btn-quit-pause">🏠 MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL COMPLETE -->
+  <div id="level-complete" class="screen hidden">
+    <div class="overlay-bg"></div>
+    <div class="popup popup-win">
+      <h2 class="popup-title">🎉 LEVEL HOTOVÝ!</h2>
+      <div class="win-stats">
+        <div class="win-stat">
+          <span class="win-label">Drahokamy</span>
+          <span class="win-value" id="win-gems">0/0</span>
+        </div>
+        <div class="win-stat">
+          <span class="win-label">Čas</span>
+          <span class="win-value" id="win-time">0:00</span>
+        </div>
+        <div class="win-stat">
+          <span class="win-label">Skóre</span>
+          <span class="win-value" id="win-score">0</span>
+        </div>
+        <div class="win-stars" id="win-stars">
+          <span class="star">⭐</span>
+          <span class="star">⭐</span>
+          <span class="star">⭐</span>
+        </div>
+      </div>
+      <div class="popup-buttons">
+        <button class="btn btn-play" id="btn-next-level">DALŠÍ LEVEL ▶</button>
+        <button class="btn btn-restart" id="btn-replay">🔄 ZNOVU</button>
+        <button class="btn btn-quit" id="btn-quit-win">🏠 MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="game-over" class="screen hidden">
+    <div class="overlay-bg"></div>
+    <div class="popup popup-lose">
+      <h2 class="popup-title">💀 GAME OVER</h2>
+      <p class="popup-sub">Nevzdávej to! Zkus to znovu!</p>
+      <div class="popup-buttons">
+        <button class="btn btn-play" id="btn-retry">🔄 ZKUSIT ZNOVU</button>
+        <button class="btn btn-quit" id="btn-quit-over">🏠 MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
